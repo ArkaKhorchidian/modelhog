@@ -125,6 +125,17 @@ def test_clean(home):
     assert cli.clean(items, [999], None, None, True, False, c) == 2
 
 
+def test_clean_same_number_twice(home):
+    items = scan.scan()
+    from rich.console import Console
+    c = Console(file=io.StringIO(), width=120, record=True)
+    hf = next(n for n, i in enumerate(items, 1) if i.source == "Hugging Face" and "Llama" in i.name)
+    assert cli.clean(items, [hf, hf], None, None, yes=True, dry=False, console=c) == 0
+    out = c.export_text()
+    assert "About to remove 1 item, freeing 300 MB" in out and "Freed 300 MB (1 of 1 removed)" in out
+    assert "failed" not in out
+
+
 def test_clean_older_than_and_command_items(home, monkeypatch):
     items = scan.scan()
     from rich.console import Console
