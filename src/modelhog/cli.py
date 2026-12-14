@@ -17,7 +17,7 @@ from rich.table import Table
 from rich.text import Text
 
 from . import __version__
-from .scan import AI, CACHE, PROJECT, Item, ago, human, scan, total
+from .scan import AI, CACHE, PROJECT, Item, ago, freed, human, scan, total
 
 GROUP_STYLE = {AI: "#ff6ec7", CACHE: "#5cc8ff", PROJECT: "#ffd166"}
 STALE_DAYS = 90
@@ -38,7 +38,8 @@ def render(items: list[Item], console: Console, limit: int = 40) -> None:
                          (" that can all be downloaded again.", "dim"))
     parts: list = [head]
     if old:
-        parts.append(Text.assemble((human(total(old)), "bold"), f" of it hasn't been touched in {STALE_DAYS} days."))
+        parts.append(Text.assemble((human(freed(old, items)), "bold"), f" of it hasn't been touched in {STALE_DAYS} "
+                                   "days."))
     parts.append(Text(""))
 
     summary = Table.grid(padding=(0, 2))
@@ -73,7 +74,7 @@ def render(items: list[Item], console: Console, limit: int = 40) -> None:
     biggest_ai = by[AI][0] if by[AI] else None
     share = f"My laptop had {human(t_all)} of AI models and dev caches"
     if old:
-        share += f", {human(total(old))} of it untouched for {STALE_DAYS} days"
+        share += f", {human(freed(old, items))} of it untouched for {STALE_DAYS} days"
     console.print(Text("  Share: ", "dim") + Text(share + ". Yours? uvx modelhog", "italic"))
     console.print()
 
@@ -122,7 +123,7 @@ def clean(items: list[Item], picks: list[int], older: float | None, group: str |
         console.print("Nothing matches. Run [bold]modelhog[/] to see the list and pick numbers.")
         return 1
     console.print(Text.assemble("About to remove ", (f"{len(chosen)} item{'s' * (len(chosen) != 1)}", "bold"),
-                                ", freeing ", (human(total(chosen)), "bold #ff6ec7"), ":"))
+                                ", freeing ", (human(freed(chosen, items)), "bold #ff6ec7"), ":"))
     for i in chosen:
         how = f"  (runs: {i.how_to_remove})" if i.how_to_remove else ""
         console.print(f"  [dim]·[/] {i.name} [dim]{i.source} · {human(i.size)} · {ago(i.last_used)}{how}[/]")
@@ -137,7 +138,7 @@ def clean(items: list[Item], picks: list[int], older: float | None, group: str |
         except EOFError:
             return 1
     done = [i for i in chosen if remove(i, console)]
-    console.print(Text.assemble(("Freed ", "bold"), (human(total(done)), "bold #ff6ec7"),
+    console.print(Text.assemble(("Freed ", "bold"), (human(freed(done, items)), "bold #ff6ec7"),
                                 f" ({len(done)} of {len(chosen)} removed)."))
     return 0 if len(done) == len(chosen) else 1
 

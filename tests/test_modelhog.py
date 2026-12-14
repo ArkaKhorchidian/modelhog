@@ -139,6 +139,21 @@ def test_clean_older_than_and_command_items(home, monkeypatch):
     assert "run ollama rm" in c.export_text()
 
 
+def test_removing_one_ollama_tag_frees_only_its_own_layers(home, monkeypatch):
+    items = scan.ollama()  # llama3:8b and llama3:latest share a 400 MB layer
+    latest = [i for i in items if i.name == "llama3:latest"]
+    assert scan.freed(latest, items) == 1000  # just its config: llama3:8b still needs the shared layer
+    assert scan.freed(items, items) == 400 * MB + 2000  # both tags: the shared layer goes too
+    from rich.console import Console
+    c = Console(file=io.StringIO(), width=120, record=True)
+    monkeypatch.setattr(cli.shutil, "which", lambda name: "/usr/bin/ollama")
+    monkeypatch.setattr(cli.subprocess, "run", lambda cmd, **k: cli.subprocess.CompletedProcess(cmd, 0, "", ""))
+    n = items.index(latest[0]) + 1
+    assert cli.clean(items, [n], None, None, yes=True, dry=False, console=c) == 0
+    out = c.export_text()
+    assert "freeing 1000 B" in out and "Freed 1000 B" in out
+
+
 def test_main_json(home, capsys):
     assert cli.main(["--json", "--only", "ai"]) == 0
     data = json.loads(capsys.readouterr().out)
