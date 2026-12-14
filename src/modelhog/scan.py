@@ -130,6 +130,7 @@ def gguf_dirs() -> list[Item]:
         ("LM Studio", home() / ".cache" / "lm-studio" / "models"),
         ("llama.cpp", env_path("LLAMA_CACHE", cache_home() / "llama.cpp")),
         ("GPT4All", home() / "Library" / "Application Support" / "nomic.ai" / "GPT4All" if mac()
+         else cache_home() / "nomic.ai" / "GPT4All" if win()  # %LOCALAPPDATA%\nomic.ai\GPT4All
          else home() / ".local" / "share" / "nomic.ai" / "GPT4All"),
         ("Jan", home() / "jan" / "models"),
         ("Whisper", home() / ".cache" / "whisper"),

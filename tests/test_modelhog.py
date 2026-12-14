@@ -111,6 +111,13 @@ def test_render(home):
     assert "hasn't been touched in 90 days" in out
 
 
+def test_gpt4all_on_windows(home, monkeypatch):
+    monkeypatch.setattr(scan, "win", lambda: True)
+    monkeypatch.setenv("LOCALAPPDATA", str(home / "AppData" / "Local"))
+    blob(home / "AppData" / "Local" / "nomic.ai" / "GPT4All" / "Meta-Llama-3-8B-Instruct.Q4_0.gguf", 40 * MB)
+    assert ("GPT4All", "Meta-Llama-3-8B-Instruct.Q4_0.gguf") in {(i.source, i.name) for i in scan.gguf_dirs()}
+
+
 def test_clean(home):
     items = scan.scan(projects=[home / "code"])
     from rich.console import Console
