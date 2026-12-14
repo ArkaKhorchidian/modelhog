@@ -157,6 +157,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--json", action="store_true")
     ap.add_argument("-V", "--version", action="version", version=f"modelhog {__version__}")
     a = ap.parse_args(argv)
+    if a.json and a.command == "clean":
+        ap.error("--json lists items; it can't be combined with clean (use modelhog --json to get the list)")
     console = Console(stderr=a.json, highlight=False)
     projects = None
     if a.projects is not None:

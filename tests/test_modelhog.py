@@ -146,6 +146,14 @@ def test_main_json(home, capsys):
     assert cli.main(["clean"]) == 1
 
 
+def test_clean_with_json_is_refused(home, capsys):
+    hub = home / ".cache" / "huggingface" / "hub"
+    with pytest.raises(SystemExit) as e:
+        cli.main(["clean", "--older-than", "90d", "--yes", "--json"])
+    assert e.value.code == 2 and "--json" in capsys.readouterr().err
+    assert (hub / "models--meta-llama--Llama-3.1-8B").exists()
+
+
 def test_human_and_ago():
     assert [scan.human(x) for x in (512, 300 * MB, 1.5 * 2**30, 250 * 2**30)] == ["512 B", "300 MB", "1.5 GB", "250 GB"]
     assert scan.ago(time.time() - 3 * 86400) == "3d ago" and scan.ago(None) == "?"
