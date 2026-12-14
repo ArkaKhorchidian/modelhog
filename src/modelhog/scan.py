@@ -221,7 +221,8 @@ JUNK = {"node_modules": "node_modules", ".venv": "virtualenv", "venv": "virtuale
         ".next": "Next.js build", ".turbo": "Turbo cache", ".gradle": "Gradle", "Pods": "CocoaPods",
         ".tox": "tox", ".nox": "nox", ".mypy_cache": "mypy cache", ".pytest_cache": "pytest cache",
         "__pycache__": "bytecode", ".parcel-cache": "Parcel cache", "dist": "build output", "build": "build output"}
-STRONG = {"node_modules", ".venv", "venv", "target", ".next", ".turbo", "Pods", ".tox", ".nox", ".parcel-cache"}
+# names that are build junk wherever they are; "target" and "Pods" are ordinary words, so they need a project
+STRONG = {"node_modules", ".venv", "venv", ".next", ".turbo", ".tox", ".nox", ".parcel-cache"}
 
 
 def project_junk(roots: list[Path], max_depth: int = 6) -> list[Item]:
@@ -238,7 +239,8 @@ def project_junk(roots: list[Path], max_depth: int = 6) -> list[Item]:
                 return
             names = {e.name for e in entries}
             is_project = bool(names & {"package.json", "pyproject.toml", "Cargo.toml", "setup.py", "requirements.txt",
-                                       "pom.xml", "build.gradle", "Podfile", "go.mod", ".git"})
+                                       "pom.xml", "build.gradle", "build.gradle.kts", "build.sbt", "Podfile", "go.mod",
+                                       ".git"})
             for e in entries:
                 if not e.is_dir(follow_symlinks=False):
                     continue
