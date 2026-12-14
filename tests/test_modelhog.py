@@ -101,6 +101,21 @@ def test_scan(home):
     assert items == sorted(items, key=lambda i: -i.size)
 
 
+def test_ollama_names_match_ollama_list(home):
+    manifests = home / ".ollama" / "models" / "manifests"
+    layer = json.dumps({"layers": [{"digest": "sha256:q", "size": 5 * MB}]})
+    for rel in ("hf.co/bartowski/Llama-3.2-1B-Instruct-GGUF/Q4_K_M", "registry.ollama.ai/sam/coder/latest",
+                "registry.example.com/library/private/v1"):
+        (manifests / rel).parent.mkdir(parents=True, exist_ok=True)
+        (manifests / rel).write_text(layer)
+    (manifests / "stray.json").write_text("{}")  # not a manifest
+    names = {i.name: i.how_to_remove for i in scan.ollama()}
+    assert set(names) == {"llama3:8b", "llama3:latest", "hf.co/bartowski/Llama-3.2-1B-Instruct-GGUF:Q4_K_M",
+                          "sam/coder:latest", "registry.example.com/library/private:v1"}
+    assert names["hf.co/bartowski/Llama-3.2-1B-Instruct-GGUF:Q4_K_M"] == \
+        "ollama rm hf.co/bartowski/Llama-3.2-1B-Instruct-GGUF:Q4_K_M"
+
+
 def test_render(home):
     items = scan.scan()
     from rich.console import Console

@@ -114,7 +114,14 @@ def ollama() -> list[Item]:
         except (OSError, ValueError):
             continue
         rel = mf.relative_to(manifests).parts  # registry.ollama.ai/library/llama3/8b
-        model = "/".join(rel[2:-1]) if rel[1] == "library" else "/".join(rel[1:-1])
+        if len(rel) < 4 or not isinstance(data, dict):
+            continue  # not a manifest: host/namespace/model/tag
+        # the name `ollama list` shows and `ollama rm` takes: the default host and "library" are left out, any other
+        # registry (hf.co/bartowski/...) is part of the name
+        if rel[0] != "registry.ollama.ai":
+            model = "/".join(rel[:-1])
+        else:
+            model = "/".join(rel[2:-1]) if rel[1] == "library" else "/".join(rel[1:-1])
         name = f"{model}:{rel[-1]}"
         layers = list(data.get("layers") or []) + ([data["config"]] if isinstance(data.get("config"), dict) else [])
         shared = {l.get("digest"): int(l.get("size") or 0) for l in layers if l.get("digest")}
