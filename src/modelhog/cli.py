@@ -114,7 +114,8 @@ def clean(items: list[Item], picks: list[int], older: float | None, group: str |
         if not 1 <= n <= len(items):
             console.print(f"[red]No item #{n}[/] (there are {len(items)}).")
             return 2
-        chosen.append(items[n - 1])
+        if items[n - 1] not in chosen:  # "clean 3 3" is one item, not two
+            chosen.append(items[n - 1])
     if older is not None:
         chosen += [i for i in items if i.last_used and time.time() - i.last_used > older and i not in chosen
                    and (not group or i.group == group)]
