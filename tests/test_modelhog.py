@@ -84,6 +84,20 @@ def test_du_counts_hardlinks_once(tmp_path):
     assert scan.du(tmp_path / "d")[0] == 5 * MB
 
 
+def test_project_junk_needs_a_project_for_ordinary_names(home):
+    code = home / "code"
+    blob(code / "photos" / "target" / "archery.raw", 30 * MB)  # just a folder called target
+    blob(code / "designs" / "Pods" / "render.bin", 30 * MB)
+    (code / "engine").mkdir()
+    (code / "engine" / "Cargo.toml").write_text("[package]")
+    blob(code / "engine" / "target" / "debug" / "engine", 30 * MB)
+    (code / "scala-app").mkdir()
+    (code / "scala-app" / "build.sbt").write_text("")
+    blob(code / "scala-app" / "target" / "x.jar", 30 * MB)
+    junk = sorted(i.path.relative_to(code).as_posix() for i in scan.project_junk([code]))
+    assert junk == ["engine/target", "scala-app/target", "shop/node_modules"]
+
+
 def test_scan(home):
     items = scan.scan(projects=[home / "code"])
     by = {(i.source, i.name): i for i in items}
