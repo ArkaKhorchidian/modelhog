@@ -278,6 +278,19 @@ def total(items: list[Item]) -> int:
     return n + sum(layers.values())
 
 
+def freed(chosen: list[Item], items: list[Item]) -> int:
+    """Bytes that removing `chosen` gives back: an Ollama layer only comes free when no model left behind uses it."""
+    picked = {id(i) for i in chosen}
+    kept = {digest for i in items if id(i) not in picked for digest in i.shared}
+    n, layers = 0, {}
+    for i in chosen:
+        if i.shared:
+            layers.update({d: size for d, size in i.shared.items() if d not in kept})
+        else:
+            n += i.size
+    return n + sum(layers.values())
+
+
 def human(n: float) -> str:
     for unit in ("B", "KB", "MB", "GB", "TB"):
         if n < 1024 or unit == "TB":
